@@ -12,16 +12,50 @@ class GameService(private val template: SimpMessagingTemplate) {
     // key: roomCode
     private val rooms = ConcurrentHashMap<String, Room>()
 
-    fun createRoom(hostName: String): Room {
+    private val defaultQuestionsEn = listOf(
+        "What is your favorite food?",
+        "If you could fly, where would you go first?",
+        "What is the weirdest thing you have ever eaten?",
+        "What would you do with a million dollars?",
+        "What is your hidden talent?",
+        "Which movie could you watch over and over again?",
+        "If you were an animal, what would you be?",
+        "What is your favorite childhood memory?",
+        "What is the best gift you have ever received?",
+        "If you could have dinner with anyone, who would it be?",
+        "What is your biggest fear?",
+        "What makes you laugh the most?"
+    )
+
+    private val defaultQuestionsDe = listOf(
+        "Was ist dein Lieblingsessen?",
+        "Wenn du fliegen könntest, wohin würdest du zuerst fliegen?",
+        "Was ist das Seltsamste, das du je gegessen hast?",
+        "Was würdest du mit einer Million Euro machen?",
+        "Was ist dein verstecktes Talent?",
+        "Welchen Film könntest du immer wieder schauen?",
+        "Wenn du ein Tier wärst, welches wärst du?",
+        "Was ist deine schönste Kindheitserinnerung?",
+        "Was ist das beste Geschenk, das du je erhalten hast?",
+        "Mit wem würdest du gerne einmal zu Abend essen?",
+        "Was ist deine größte Angst?",
+        "Was bringt dich am meisten zum Lachen?"
+    )
+
+    fun createRoom(hostName: String, locale: String = "en"): Room {
         val code = generateRoomCode()
         val host = User(name = hostName)
         val room = Room(code = code, hostId = host.id)
         room.users.add(host)
         
-        // Add default questions
-        room.questions.add(Question(text = "What is your favorite food?", authorId = "system"))
-        room.questions.add(Question(text = "If you could fly, where would you go first?", authorId = "system"))
-        room.questions.add(Question(text = "What is the weirdest thing you have ever eaten?", authorId = "system"))
+        // Pick 3 random questions based on locale
+        val lang = if (locale.startsWith("de", ignoreCase = true)) "de" else "en"
+        val pool = if (lang == "de") defaultQuestionsDe else defaultQuestionsEn
+        
+        val selectedQuestions = pool.shuffled().take(3)
+        selectedQuestions.forEach { text ->
+            room.questions.add(Question(text = text, authorId = "system"))
+        }
 
         rooms[code] = room
         return room

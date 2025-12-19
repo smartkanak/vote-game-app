@@ -5,12 +5,12 @@
       <!-- Header -->
       <div class="flex justify-between items-center bg-gray-800 p-4 rounded-lg shadow border border-gray-700">
         <div>
-          <span class="text-gray-400 text-sm block">ROOM CODE</span>
-          <span class="text-2xl font-mono font-bold text-blue-400 tracking-wider">{{ store.room.code }}</span>
+          <span class="text-gray-400 text-sm block">{{ t('home.roomPlaceholder').toUpperCase() }}</span>
+          <span class="text-2xl font-mono font-bold text-blue-400 tracking-wider">{{ store.room?.code }}</span>
         </div>
         <div class="text-right">
-            <div class="text-sm text-gray-400">PLAYERS</div>
-            <div class="font-bold">{{ store.room.users.length }}</div>
+            <div class="text-sm text-gray-400">{{ t('lobby.players').toUpperCase() }}</div>
+            <div class="font-bold">{{ store.room?.users.length }}</div>
         </div>
       </div>
 
@@ -29,12 +29,14 @@
 import { onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useGameStore } from '../stores/game'
+import { useI18n } from 'vue-i18n'
 import Lobby from '../components/Lobby.vue'
 import Game from '../components/Game.vue'
 
 const route = useRoute()
 const router = useRouter()
 const store = useGameStore()
+const { t } = useI18n()
 const code = route.params.code as string
 
 onMounted(() => {

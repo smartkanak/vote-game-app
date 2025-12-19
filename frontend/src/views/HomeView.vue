@@ -7,11 +7,11 @@
     <div class="w-full max-w-md p-6 space-y-6 bg-gray-800 rounded-xl shadow-lg border border-gray-700">
       
       <div class="space-y-2">
-        <label class="block text-sm font-medium text-gray-400">Your Name</label>
+        <label class="block text-sm font-medium text-gray-400">{{ t('home.nameLabel') }}</label>
         <input 
           v-model="name" 
           type="text" 
-          placeholder="Enter your nickname"
+          :placeholder="t('home.namePlaceholder')"
           class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
         />
       </div>
@@ -22,12 +22,12 @@
           :disabled="!name"
           class="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg font-semibold transition"
         >
-          Create New Room
+          {{ t('home.createBtn') }}
         </button>
 
         <div class="relative flex py-2 items-center">
           <div class="flex-grow border-t border-gray-600"></div>
-          <span class="flex-shrink-0 mx-4 text-gray-400 text-sm">OR JOIN</span>
+          <span class="flex-shrink-0 mx-4 text-gray-400 text-sm">{{ t('home.orJoin') }}</span>
           <div class="flex-grow border-t border-gray-600"></div>
         </div>
 
@@ -35,16 +35,16 @@
           <input 
             v-model="roomCode" 
             type="text" 
-            placeholder="Room Code"
-            class="flex-1 px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition uppercase"
+            :placeholder="t('home.roomPlaceholder')"
+            class="flex-1 min-w-0 px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition uppercase"
             maxlength="5"
           />
           <button 
             @click="joinRoom" 
             :disabled="!name || roomCode.length !== 5"
-            class="px-6 py-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg font-semibold transition"
+            class="px-4 py-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg font-semibold transition"
           >
-            Join
+            {{ t('home.joinBtn') }}
           </button>
         </div>
       </div>
@@ -56,17 +56,19 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useGameStore } from '../stores/game'
+import { useI18n } from 'vue-i18n'
 
 const name = ref('')
 const roomCode = ref('')
 const router = useRouter()
 const store = useGameStore()
+const { t, locale } = useI18n()
 
 async function createRoom() {
   if (!name.value) return
   
   try {
-    const res = await fetch(`/api/game/create?playerName=${encodeURIComponent(name.value)}`, { method: 'POST' })
+    const res = await fetch(`/api/game/create?playerName=${encodeURIComponent(name.value)}&locale=${locale.value}`, { method: 'POST' })
     if (res.ok) {
       const data = await res.json()
       store.user = data.user

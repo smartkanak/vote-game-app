@@ -15,8 +15,8 @@ data class JoinResponse(val room: Room, val user: User)
 class GameHttpController(private val gameService: GameService) {
 
     @PostMapping("/create")
-    fun createRoom(@RequestParam playerName: String): JoinResponse {
-        val room = gameService.createRoom(playerName)
+    fun createRoom(@RequestParam playerName: String, @RequestParam(defaultValue = "en") locale: String): JoinResponse {
+        val room = gameService.createRoom(playerName, locale)
         return JoinResponse(room, room.users.first())
     }
 
