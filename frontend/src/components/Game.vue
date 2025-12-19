@@ -30,12 +30,14 @@
 
     <!-- 2. VOTE PHASE -->
     <div v-else-if="gameState === 'GUESS_VOTE'" class="bg-gray-800 rounded-lg p-6 border border-gray-700 text-center space-y-6">
-        <h2 class="text-gray-400 text-sm uppercase tracking-widest">Who said this?</h2>
+        <h2 class="text-gray-400 text-sm uppercase tracking-widest">Discuss & Vote</h2>
         <div class="bg-gray-700 p-6 rounded-xl relative">
             <span class="text-4xl absolute top-2 left-4 text-gray-600">"</span>
             <p class="text-2xl font-bold text-white italic px-4">{{ selectedAnswer }}</p>
             <span class="text-4xl absolute bottom-[-10px] right-4 text-gray-600">"</span>
         </div>
+
+        <p class="text-sm text-gray-400">Who wrote this? Discuss!</p>
 
         <div v-if="!hasVoted" class="grid grid-cols-2 gap-3 mt-4">
             <button v-for="u in otherUsers" :key="u.id" @click="submitVote(u.id)"
@@ -61,17 +63,17 @@
              </div>
          </div>
 
-         <!-- Did I win? -->
-         <div class="p-4 rounded-lg bg-gray-900 border border-gray-700">
-             <div v-if="amIAuthor">
-                 <p class="text-lg">You wrote this!</p>
-                 <p class="text-sm text-gray-400">Did you fool them?</p>
+         <!-- Outcome -->
+         <div class="p-4 rounded-lg border" :class="teamWon ? 'bg-green-900/20 border-green-700' : 'bg-red-900/20 border-red-700'">
+             <div class="text-xl font-bold mb-2">
+                 {{ teamWon ? 'TEAM WINS!' : 'AUTHOR WINS!' }}
              </div>
-             <div v-else>
-                 <p class="text-lg" :class="didIGuessRight ? 'text-green-400' : 'text-red-400'">
-                     {{ didIGuessRight ? 'You guessed correctly! (+2)' : 'You guessed wrong.' }}
-                 </p>
-             </div>
+             <p class="text-sm text-gray-300">
+                 Most votes went to: <span class="font-bold text-white">{{ lynchedName }}</span>
+             </p>
+             <p class="text-sm mt-2">
+                 {{ teamWon ? 'The team successfully identified the author. (+3 pts)' : 'The author successfully defended themselves! (+10 pts)' }}
+             </p>
          </div>
 
          <!-- Controls -->
@@ -129,11 +131,11 @@ const otherUsers = computed(() => {
 // Result Helpers
 const authorId = computed(() => store.room!.currentRound.selectedAnswerUserId)
 const authorName = computed(() => store.room!.users.find((u: any) => u.id === authorId.value)?.name || 'Unknown')
-const amIAuthor = computed(() => authorId.value === store.user.id)
-const didIGuessRight = computed(() => {
-    const myVote = store.room!.currentRound.votes[store.user.id]
-    return myVote === authorId.value
-})
+
+const lynchedId = computed(() => store.room!.currentRound.lynchedUserId)
+const lynchedName = computed(() => store.room!.users.find((u: any) => u.id === lynchedId.value)?.name || 'Nobody')
+
+const teamWon = computed(() => lynchedId.value === authorId.value)
 
 function submitAnswer() {
     store.sendAction('answer', myAnswer.value)

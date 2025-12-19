@@ -129,39 +129,39 @@ class GameService(private val template: SimpMessagingTemplate) {
     
     private fun calculateResults(room: Room) {
         room.state = GameState.GUESS_RESULT
-        // Logic:
-        // Target User (whose answer was shown)
+        
         val targetId = room.currentRound.selectedAnswerUserId ?: return
         
-        // Count votes for the target
-        // We only care if people guessed the correct target.
-        // Or do we show who voted for whom?
-        // Game logic: "if the team won (they voted for the correct person) or if the person won (they didn't vote for him)."
+        // Count votes per candidate
+        val voteCounts = room.currentRound.votes.values.groupingBy { it }.eachCount()
         
-        // Let's count how many people voted for the TRUE target
-        val correctVotes = room.currentRound.votes.values.count { it == targetId }
-        val totalVoters = room.currentRound.votes.size
+        // Find the candidate(s) with the most votes
+        val maxVotes = voteCounts.values.maxOrNull() ?: 0
+        val candidatesWithMaxVotes = voteCounts.filterValues { it == maxVotes }.keys
         
-        // Simple win condition: Majority guessed right? Or just > 0?
-        // "Team wins if they voted for the correct person" implies a collective win.
-        // Let's say if > 50% of OTHER players guessed right.
+        // Determine who gets "lynched"
+        // If tie, pick random from max voters? Or nobody? 
+        // "The person with the most votes gets only 'lynched'" implies one person.
+        // Let's resolve tie randomly to ensure game flow.
+        val lynchedUserId = candidatesWithMaxVotes.randomOrNull()
+        room.currentRound.lynchedUserId = lynchedUserId
         
-        // Calculate scores
-        // If you are the target and < 50% guessed you, you get points?
-        // If you are a guesser and you guessed right, you get points.
+        val teamWins = lynchedUserId == targetId
         
-        room.users.forEach { user ->
-            if (user.id == targetId) {
-                // As target, you want to NOT be guessed.
-                // If few people guessed you, you win.
-                if (correctVotes <= (totalVoters / 2)) {
-                    user.score += 5 // Target wins
+        // Scoring
+        if (teamWins) {
+            // Team wins: Everyone except the target (author) gets points.
+            // Target gets 0 (or could get negative, but 0 is standard).
+            room.users.forEach { user ->
+                if (user.id != targetId) {
+                    user.score += 3 // Team points
                 }
-            } else {
-                // As guesser, you want to guess target.
-                val votedFor = room.currentRound.votes[user.id]
-                if (votedFor == targetId) {
-                    user.score += 2
+            }
+        } else {
+            // Target (Author) wins: managed to defend themselves.
+            room.users.forEach { user ->
+                if (user.id == targetId) {
+                    user.score += 10 // Author big win
                 }
             }
         }

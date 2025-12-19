@@ -28,7 +28,8 @@ data class RoundInfo(
     var currentQuestionId: String? = null,
     val answers: MutableMap<String, String> = mutableMapOf(), // UserId -> Answer Text
     val votes: MutableMap<String, String> = mutableMapOf(),   // VoterId -> Target UserId (who they think answered)
-    var selectedAnswerUserId: String? = null // The user whose answer was picked to be guessed
+    var selectedAnswerUserId: String? = null, // The user whose answer was picked to be guessed
+    var lynchedUserId: String? = null
 )
 
 data class Room(

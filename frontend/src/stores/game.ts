@@ -20,6 +20,7 @@ interface RoundInfo {
   answers: Record<string, string>
   votes: Record<string, string>
   selectedAnswerUserId?: string
+  lynchedUserId?: string
 }
 
 interface Room {
