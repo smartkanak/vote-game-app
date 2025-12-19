@@ -37,10 +37,11 @@ class GameService(private val template: SimpMessagingTemplate) {
 
     fun getRoom(code: String): Room? = rooms[code]
 
-    fun updateSettings(code: String, userId: String, adminOnlyQuestions: Boolean) {
+    fun updateSettings(code: String, userId: String, adminOnlyQuestions: Boolean, hideQuestions: Boolean) {
         val room = rooms[code] ?: return
         if (room.hostId != userId) return
         room.adminOnlyQuestions = adminOnlyQuestions
+        room.hideQuestions = hideQuestions
         broadcastRoomUpdate(code)
     }
 
@@ -63,6 +64,16 @@ class GameService(private val template: SimpMessagingTemplate) {
         if (room.hostId != userId) return
         if (room.questions.isEmpty()) return // Need at least one question
 
+        nextRound(code)
+    }
+
+    fun skipCurrentQuestion(code: String) {
+        val room = rooms[code] ?: return
+        // Reset current question's isAsked status so it can be used again
+        val currentQId = room.currentRound.currentQuestionId
+        if (currentQId != null) {
+            room.questions.find { it.id == currentQId }?.isAsked = false
+        }
         nextRound(code)
     }
 

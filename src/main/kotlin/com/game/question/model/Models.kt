@@ -39,5 +39,6 @@ data class Room(
     val questions: MutableList<Question> = mutableListOf(),
     var state: GameState = GameState.LOBBY,
     var currentRound: RoundInfo = RoundInfo(),
-    var adminOnlyQuestions: Boolean = false
+    var adminOnlyQuestions: Boolean = false,
+    var hideQuestions: Boolean = false
 )

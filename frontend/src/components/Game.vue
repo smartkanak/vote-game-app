@@ -90,6 +90,18 @@
          </div>
     </div>
 
+    <!-- HOST CONTROLS (Floating or Fixed) -->
+    <div v-if="store.isHost" class="fixed bottom-4 right-4 flex flex-col space-y-2">
+        <button v-if="gameState === 'GUESS_ANSWER'" @click="skipQuestion" 
+                class="bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded-lg font-bold shadow-lg transition text-sm">
+            Skip Question
+        </button>
+        <button @click="toLobby" 
+                class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-bold shadow-lg transition text-sm">
+            Cancel Round
+        </button>
+    </div>
+
   </div>
 </template>
 
@@ -148,6 +160,10 @@ function submitVote(targetId: string) {
 
 function nextRound() {
     store.sendAction('next')
+}
+
+function skipQuestion() {
+    store.sendAction('skip')
 }
 
 function toLobby() {

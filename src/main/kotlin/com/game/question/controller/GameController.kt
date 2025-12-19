@@ -38,8 +38,19 @@ class GameSocketController(private val gameService: GameService) {
 
     @MessageMapping("/game/{code}/settings")
     fun updateSettings(@DestinationVariable code: String, request: ActionRequest) {
-        // payload: "true" or "false" for adminOnlyQuestions
-        gameService.updateSettings(code, request.userId, request.payload.toBoolean())
+        // payload: JSON "{ \"adminOnly\": true, \"hideQuestions\": false }"
+        // Simple manual parsing or use ObjectMapper if available, but manual is quick for 2 fields
+        // Let's assume the client sends a delimited string or simple JSON.
+        // Let's rely on Jackson to parse Payload if we change ActionRequest.payload to a Map or Object.
+        // But ActionRequest.payload is String.
+        // Let's parse it manually for simplicity or expect "bool,bool"
+        
+        val parts = request.payload.split(",")
+        if (parts.size >= 2) {
+             val adminOnly = parts[0].toBoolean()
+             val hide = parts[1].toBoolean()
+             gameService.updateSettings(code, request.userId, adminOnly, hide)
+        }
     }
 
     @MessageMapping("/game/{code}/question/add")
@@ -72,6 +83,11 @@ class GameSocketController(private val gameService: GameService) {
         // Any user can trigger next round or just admin? Let's say Admin or anyone for flow
         // For security, usually admin, but let's just trigger it.
         gameService.nextRound(code)
+    }
+
+    @MessageMapping("/game/{code}/skip")
+    fun skipQuestion(@DestinationVariable code: String) {
+        gameService.skipCurrentQuestion(code)
     }
 
     @MessageMapping("/game/{code}/lobby")

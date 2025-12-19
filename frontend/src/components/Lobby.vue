@@ -38,33 +38,46 @@
           <button @click="addQuestion" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg font-bold">+</button>
       </div>
 
-      <!-- Question List -->
-      <div class="space-y-2 max-h-60 overflow-y-auto pr-2 custom-scrollbar">
-          <div v-for="q in store.room!.questions" :key="q.id" class="flex justify-between items-center p-3 bg-gray-700 rounded-lg group">
-              <span class="text-gray-300">{{ q.text }}</span>
-              <button v-if="canManageQuestions" @click="removeQuestion(q.id)" 
-                      class="text-red-400 opacity-0 group-hover:opacity-100 transition px-2">
-                  &times;
-              </button>
+                  <!-- Question List -->
+                  <div class="space-y-3 max-h-60 overflow-y-auto pr-2 custom-scrollbar">
+                      <div v-if="store.room!.hideQuestions" class="text-center py-6 space-y-3 bg-gray-900/50 rounded-xl border border-gray-700">
+                          <div class="text-4xl">🙈</div>
+                          <p class="text-gray-400 italic">Questions are hidden for a surprise!</p>
+                          <p class="text-sm font-bold text-blue-400">{{ store.room!.questions.length }} questions in pool</p>
+                      </div>
+                      <div v-else class="space-y-2">
+                          <div v-for="q in store.room!.questions" :key="q.id" class="flex justify-between items-center p-4 bg-gray-700/50 rounded-lg border border-gray-600">
+                              <span class="text-gray-200 text-sm md:text-base">{{ q.text }}</span>
+                              <button v-if="store.isHost" @click="removeQuestion(q.id)" 
+                                      class="ml-2 text-red-500 bg-red-900/20 p-2 rounded-lg hover:bg-red-900/40 transition flex-shrink-0">
+                                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+                                  </svg>
+                              </button>
+                          </div>
+                          <div v-if="store.room!.questions.length === 0" class="text-center text-gray-500 italic py-6">
+                              No questions yet. Add some!
+                          </div>
+                      </div>
+                  </div>          </div>
+      
+          <!-- Settings (Host Only) -->
+          <div v-if="store.isHost" class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+              <h2 class="text-xl font-bold mb-4 flex items-center">
+                  <span class="bg-gray-500 w-2 h-8 mr-3 rounded"></span>
+                  Settings
+              </h2>
+              <div class="flex flex-col space-y-3">
+                  <div class="flex items-center space-x-3">
+                      <input type="checkbox" :checked="store.room!.adminOnlyQuestions" @change="toggleSettings" id="adminOnly" class="w-5 h-5 rounded bg-gray-700 border-gray-600 text-purple-600 focus:ring-purple-500" />
+                      <label for="adminOnly" class="text-gray-300">Only Host can manage questions</label>
+                  </div>
+                  <div class="flex items-center space-x-3">
+                      <input type="checkbox" :checked="store.room!.hideQuestions" @change="toggleSettings" id="hideQs" class="w-5 h-5 rounded bg-gray-700 border-gray-600 text-purple-600 focus:ring-purple-500" />
+                      <label for="hideQs" class="text-gray-300">Blind Mode (Hide questions in lobby)</label>
+                  </div>
+              </div>
           </div>
-          <div v-if="store.room!.questions.length === 0" class="text-center text-gray-500 italic py-4">
-              No questions yet. Add some!
-          </div>
-      </div>
-    </div>
-
-    <!-- Settings (Host Only) -->
-    <div v-if="store.isHost" class="bg-gray-800 rounded-lg p-6 border border-gray-700">
-        <h2 class="text-xl font-bold mb-4 flex items-center">
-            <span class="bg-gray-500 w-2 h-8 mr-3 rounded"></span>
-            Settings
-        </h2>
-        <div class="flex items-center space-x-3">
-            <input type="checkbox" :checked="store.room!.adminOnlyQuestions" @change="toggleSettings" id="adminOnly" class="w-5 h-5 rounded bg-gray-700 border-gray-600 text-purple-600 focus:ring-purple-500" />
-            <label for="adminOnly" class="text-gray-300">Only Host can manage questions</label>
-        </div>
-    </div>
-
     <!-- Start Button -->
     <div v-if="store.isHost" class="pt-4">
         <button @click="startGame" 
@@ -101,9 +114,27 @@ function removeQuestion(id: string) {
     store.sendAction('question/remove', id)
 }
 
-function toggleSettings(e: Event) {
-    const target = e.target as HTMLInputElement
-    store.sendAction('settings', target.checked.toString())
+function toggleSettings() {
+    // We construct the payload based on current state of inputs
+    // But since this is triggered by @change on one input, we need to grab the NEW state of that input
+    // and the OLD state of the other. OR better: just read from the DOM or model?
+    // Since we rely on store for values, store is "old" value until server update.
+    // So let's pass the specific change.
+    
+    // Actually, simpler: Read the checkbox elements directly or assume event target.
+    // Let's defer to a small timeout or just read document.getElementById? No, that's ugly.
+    // Let's compute the intended next state.
+    
+    // It's cleaner to bind inputs to local refs and watch them?
+    // Or just manually read the values from the event?
+    
+    // Let's use document.getElementById for simplicity in this setup since we didn't v-model to local state
+    // (we bound :checked to store).
+    
+    const adminOnly = (document.getElementById('adminOnly') as HTMLInputElement).checked
+    const hideQs = (document.getElementById('hideQs') as HTMLInputElement).checked
+    
+    store.sendAction('settings', `${adminOnly},${hideQs}`)
 }
 
 function startGame() {

@@ -31,6 +31,7 @@ interface Room {
   state: string
   currentRound: RoundInfo
   adminOnlyQuestions: boolean
+  hideQuestions: boolean
 }
 
 export const useGameStore = defineStore('game', () => {
