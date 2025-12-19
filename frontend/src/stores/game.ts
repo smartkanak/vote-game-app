@@ -61,6 +61,10 @@ export const useGameStore = defineStore('game', () => {
 
     client.value = new Client({
       brokerURL: brokerURL,
+      connectHeaders: {
+        userId: user.value.id,
+        roomCode: room.value?.code || ''
+      },
       onConnect: () => {
         isConnected.value = true
         console.log('Connected to WebSocket')

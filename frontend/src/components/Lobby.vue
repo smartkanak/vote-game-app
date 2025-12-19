@@ -7,7 +7,7 @@
         <span class="bg-blue-500 w-2 h-8 mr-3 rounded"></span>
         Players
       </h2>
-      <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+      <div class="grid md:grid-cols-3 gap-3">
         <div v-for="u in store.room!.users" :key="u.id" 
              class="flex items-center p-3 bg-gray-700 rounded-lg border border-gray-600">
              <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center font-bold text-sm mr-3">
