@@ -1,6 +1,9 @@
 import { defineStore } from 'pinia'
 import { Client } from '@stomp/stompjs'
 import { ref, computed } from 'vue'
+import { useUiStore } from './ui'
+import router from '../router'
+import i18n from '../i18n'
 
 interface User {
   id: string
@@ -39,6 +42,7 @@ export const useGameStore = defineStore('game', () => {
   const room = ref<Room | null>(null)
   const isConnected = ref(false)
   const client = ref<Client | null>(null)
+  const ui = useUiStore()
 
   const isHost = computed(() => room.value?.hostId === user.value.id)
   const gameState = computed(() => room.value?.state || 'LOBBY')
@@ -51,12 +55,6 @@ export const useGameStore = defineStore('game', () => {
     // Determine protocol: ws or wss based on current location
     const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
     const host = window.location.host; // e.g., localhost:8080
-    
-    // In dev, vite runs on 5173, backend on 8080. We need to proxy or point to 8080.
-    // For now, let's assume relative path if built, or explicit localhost:8080 for dev.
-    // Since we are running outside container, let's hardcode relative for built app or use explicit for dev.
-    // But since we will use "buildFrontend" task in gradle, it serves from same port.
-    // However, for dev mode (vite), we might need to point to localhost:8080.
     
     const brokerURL = `${protocol}://${host}/ws-game`
     console.log(`Attempting connection to: ${brokerURL}`)
@@ -73,14 +71,35 @@ export const useGameStore = defineStore('game', () => {
         
         client.value?.subscribe(`/topic/room/${roomCode}`, (message) => {
           const body = JSON.parse(message.body)
-          room.value = body
           
-          // Update self score if present
+          // Check if I am still in the user list. If not, I was kicked/disconnected.
           const me = body.users.find((u: any) => u.id === user.value.id)
-          if (me) {
-            user.value.score = me.score
+          if (!me) {
+             client.value?.deactivate()
+             isConnected.value = false
+             
+             // Capture code before clearing
+             const currentCode = room.value?.code
+             room.value = null 
+             
+             const t = i18n.global.t
+             ui.showAlert(
+                t('alerts.inactivityKick'), 
+                t('alerts.disconnected'), 
+                'error',
+                () => { 
+                    router.replace({ path: '/', query: { code: currentCode } }) 
+                }
+             )
+             return
           }
+
+          room.value = body
+          user.value.score = me.score
         })
+
+        // Immediate Sync Request
+        sendAction('sync')
       },
       onDisconnect: () => {
         isConnected.value = false
@@ -89,6 +108,14 @@ export const useGameStore = defineStore('game', () => {
     })
 
     client.value.activate()
+
+    // Add Visibility Listener to sync when coming back to tab
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && isConnected.value) {
+            console.log('App visible, syncing...')
+            sendAction('sync')
+        }
+    })
   }
 
   function sendAction(action: string, payload: string = '') {

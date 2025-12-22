@@ -43,5 +43,16 @@ export default {
     waitingHost: 'Waiting for host...',
     skip: 'Skip Question',
     cancel: 'Cancel Round'
+  },
+  alerts: {
+    error: 'Error',
+    disconnected: 'Disconnected',
+    cannotJoin: 'Cannot Join',
+    createFail: 'Failed to create room',
+    createNetworkFail: 'Network error while creating room',
+    joinGameInProgress: 'Game is already in progress. Wait for lobby.',
+    joinFail: 'Room not found or error joining',
+    joinNetworkFail: 'Network error while joining',
+    inactivityKick: 'You were disconnected due to inactivity.'
   }
 }

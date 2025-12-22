@@ -53,20 +53,33 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, onMounted } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import { useGameStore } from '../stores/game'
+import { useUiStore } from '../stores/ui'
 import { useI18n } from 'vue-i18n'
 
 const name = ref('')
 const roomCode = ref('')
 const router = useRouter()
+const route = useRoute()
 const store = useGameStore()
+const ui = useUiStore()
 const { t, locale } = useI18n()
+
+onMounted(() => {
+    if (store.user.name) {
+        name.value = store.user.name
+    }
+    if (route.query.code) {
+        roomCode.value = route.query.code as string
+    }
+})
 
 async function createRoom() {
   if (!name.value) return
   
+  ui.showLoading(t('home.createBtn') + '...')
   try {
     const res = await fetch(`/api/game/create?playerName=${encodeURIComponent(name.value)}&locale=${locale.value}`, { method: 'POST' })
     if (res.ok) {
@@ -74,16 +87,21 @@ async function createRoom() {
       store.user = data.user
       store.room = data.room
       router.push(`/room/${data.room.code}`)
+    } else {
+      ui.showAlert(t('alerts.createFail'), t('alerts.error'), 'error')
     }
   } catch (e) {
     console.error(e)
-    alert('Failed to create room')
+    ui.showAlert(t('alerts.createNetworkFail'), t('alerts.error'), 'error')
+  } finally {
+    ui.hideLoading()
   }
 }
 
 async function joinRoom() {
   if (!name.value || !roomCode.value) return
 
+  ui.showLoading(t('home.joinBtn') + '...')
   try {
     const res = await fetch(`/api/game/join?code=${roomCode.value}&playerName=${encodeURIComponent(name.value)}`, { method: 'POST' })
     if (res.ok) {
@@ -91,12 +109,16 @@ async function joinRoom() {
       store.user = data.user
       store.room = data.room
       router.push(`/room/${data.room.code}`)
+    } else if (res.status === 409) {
+        ui.showAlert(t('alerts.joinGameInProgress'), t('alerts.cannotJoin'), 'error')
     } else {
-        alert('Room not found or error joining')
+        ui.showAlert(t('alerts.joinFail'), t('alerts.error'), 'error')
     }
   } catch (e) {
     console.error(e)
-    alert('Failed to join room')
+    ui.showAlert(t('alerts.joinNetworkFail'), t('alerts.error'), 'error')
+  } finally {
+    ui.hideLoading()
   }
 }
 </script>

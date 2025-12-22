@@ -63,6 +63,11 @@ class GameService(private val template: SimpMessagingTemplate) {
 
     fun joinRoom(code: String, userName: String): Pair<Room, User> {
         val room = rooms[code] ?: throw IllegalArgumentException("Room not found")
+        
+        if (room.state != GameState.LOBBY) {
+            throw IllegalStateException("Game already in progress")
+        }
+        
         val user = User(name = userName)
         room.users.add(user)
         broadcastRoomUpdate(code)
@@ -212,6 +217,21 @@ class GameService(private val template: SimpMessagingTemplate) {
         }
         
         broadcastRoomUpdate(room.code)
+    }
+
+    fun sync(code: String) {
+        val room = rooms[code]
+        if (room != null) {
+            broadcastRoomUpdate(code)
+        } else {
+            // Optional: Send a message indicating room is gone, 
+            // but for now we rely on the fact that if room is gone, 
+            // the user will likely have other connection issues or we can implement explicit 'Room Closed' later.
+            // If the user was the one who left and room is empty, it's deleted. 
+            // If they come back, they won't get an update, so they might stay on the screen until they try an action?
+            // Better: Send a specific "Room Deleted" message if possible, but let's stick to simple sync for active rooms first.
+            // If room is found, we broadcast. 
+        }
     }
 
     fun backToLobby(code: String) {

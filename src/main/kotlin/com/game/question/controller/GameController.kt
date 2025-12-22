@@ -21,10 +21,12 @@ class GameHttpController(private val gameService: GameService) {
     }
 
     @PostMapping("/join")
-    fun joinRoom(@RequestParam code: String, @RequestParam playerName: String): ResponseEntity<JoinResponse> {
+    fun joinRoom(@RequestParam code: String, @RequestParam playerName: String): ResponseEntity<Any> {
         return try {
             val (room, user) = gameService.joinRoom(code.uppercase(), playerName)
             ResponseEntity.ok(JoinResponse(room, user))
+        } catch (e: IllegalStateException) {
+            ResponseEntity.status(409).body(e.message) // Conflict: Game in progress
         } catch (e: Exception) {
             ResponseEntity.badRequest().build()
         }
@@ -76,6 +78,11 @@ class GameSocketController(private val gameService: GameService) {
     @MessageMapping("/game/{code}/vote")
     fun submitVote(@DestinationVariable code: String, request: ActionRequest) {
         gameService.submitVote(code, request.userId, request.payload) // payload is targetUserId
+    }
+
+    @MessageMapping("/game/{code}/sync")
+    fun sync(@DestinationVariable code: String) {
+        gameService.sync(code)
     }
 
     @MessageMapping("/game/{code}/next")

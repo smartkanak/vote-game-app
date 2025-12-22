@@ -43,5 +43,16 @@ export default {
     waitingHost: 'Warte auf Host...',
     skip: 'Frage überspringen',
     cancel: 'Runde abbrechen'
+  },
+  alerts: {
+    error: 'Fehler',
+    disconnected: 'Verbindung getrennt',
+    cannotJoin: 'Beitritt nicht möglich',
+    createFail: 'Raum konnte nicht erstellt werden',
+    createNetworkFail: 'Netzwerkfehler beim Erstellen des Raums',
+    joinGameInProgress: 'Spiel läuft bereits. Warte auf die Lobby.',
+    joinFail: 'Raum nicht gefunden oder Fehler beim Beitreten',
+    joinNetworkFail: 'Netzwerkfehler beim Beitreten',
+    inactivityKick: 'Du wurdest wegen Inaktivität getrennt.'
   }
 }
