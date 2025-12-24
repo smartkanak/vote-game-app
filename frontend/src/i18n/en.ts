@@ -1,6 +1,6 @@
 export default {
   home: {
-    title: 'Question Game',
+    title: 'VOTE!',
     nameLabel: 'Your Name',
     namePlaceholder: 'Enter your nickname',
     createBtn: 'Create New Room',

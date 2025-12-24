@@ -1,8 +1,8 @@
 <template>
   <div class="flex flex-col items-center justify-center min-h-screen p-4 space-y-8 bg-gray-900 text-white">
-    <h1 class="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">
-      Question Game
-    </h1>
+        <h1 class="text-6xl font-black text-white tracking-tighter mb-2 drop-shadow-lg">
+          VOTE!
+        </h1>
 
     <div class="w-full max-w-md p-6 space-y-6 bg-gray-800 rounded-xl shadow-lg border border-gray-700">
       

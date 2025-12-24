@@ -1,1 +1,1 @@
-rootProject.name = "question-game"
+rootProject.name = "vote"

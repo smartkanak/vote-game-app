@@ -1,11 +1,11 @@
-package com.game.question
+package com.game.vote
 
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
 
 @SpringBootApplication
-class QuestionGameApplication
+class VoteApplication
 
 fun main(args: Array<String>) {
-	runApplication<QuestionGameApplication>(*args)
+	runApplication<VoteApplication>(*args)
 }

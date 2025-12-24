@@ -1,6 +1,6 @@
-package com.game.question.service
+package com.game.vote.service
 
-import com.game.question.model.*
+import com.game.vote.model.*
 import org.springframework.messaging.simp.SimpMessagingTemplate
 import org.springframework.stereotype.Service
 import java.util.concurrent.ConcurrentHashMap

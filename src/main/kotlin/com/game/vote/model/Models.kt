@@ -1,4 +1,4 @@
-package com.game.question.model
+package com.game.vote.model
 
 import java.util.UUID
 

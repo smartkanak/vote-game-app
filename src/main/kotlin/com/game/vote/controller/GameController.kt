@@ -1,8 +1,8 @@
-package com.game.question.controller
+package com.game.vote.controller
 
-import com.game.question.model.Room
-import com.game.question.model.User
-import com.game.question.service.GameService
+import com.game.vote.model.Room
+import com.game.vote.model.User
+import com.game.vote.service.GameService
 import org.springframework.http.ResponseEntity
 import org.springframework.messaging.handler.annotation.DestinationVariable
 import org.springframework.messaging.handler.annotation.MessageMapping

@@ -1,6 +1,6 @@
 export default {
   home: {
-    title: 'Frage-Spiel',
+    title: 'VOTE!',
     nameLabel: 'Dein Name',
     namePlaceholder: 'Gib deinen Spitznamen ein',
     createBtn: 'Neuen Raum erstellen',

@@ -1,10 +1,10 @@
-package com.game.question
+package com.game.vote
 
 import org.junit.jupiter.api.Test
 import org.springframework.boot.test.context.SpringBootTest
 
 @SpringBootTest
-class QuestionGameApplicationTests {
+class VoteApplicationTests {
 
 	@Test
 	fun contextLoads() {

@@ -1,6 +1,6 @@
-package com.game.question.listener
+package com.game.vote.listener
 
-import com.game.question.service.GameService
+import com.game.vote.service.GameService
 import org.slf4j.LoggerFactory
 import org.springframework.context.event.EventListener
 import org.springframework.messaging.simp.stomp.StompHeaderAccessor
