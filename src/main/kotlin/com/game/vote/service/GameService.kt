@@ -211,7 +211,7 @@ class GameService(private val template: SimpMessagingTemplate) {
             // Target (Author) wins: managed to defend themselves.
             room.users.forEach { user ->
                 if (user.id == targetId) {
-                    user.score += 10 // Author big win
+                    user.score += 5 // Author big win
                 }
             }
         }

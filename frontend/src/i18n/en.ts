@@ -37,7 +37,7 @@ export default {
     authorWins: 'AUTHOR WINS!',
     mostVotes: 'Most votes went to:',
     teamWinMsg: 'The team successfully identified the author. (+3 pts)',
-    authorWinMsg: 'The author successfully defended themselves! (+10 pts)',
+    authorWinMsg: 'The author successfully defended themselves! (+5 pts)',
     nextRound: 'Next Round',
     backLobby: 'Back to Lobby',
     waitingHost: 'Waiting for host...',
